@@ -1,0 +1,5 @@
+# Mounts the client-only plugin as its own Loader entry. Its browser half is
+# discovered through package.json's dsh.client declaration and exports["./client"].
+- insert:
+    - id: max-reasoning-effort
+      name: dsh-max-reasoning-effort
