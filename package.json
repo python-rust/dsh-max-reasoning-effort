@@ -1,8 +1,8 @@
 {
   "name": "dsh-max-reasoning-effort",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Switch to the highest reasoning effort the target model advertises (max when offered) whenever the composer or /model changes the model.",
+  "description": "Switch to the highest reasoning effort the target model advertises (max when offered) whenever the composer or /model changes the model or a subagent uses its configured default model.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -18,6 +18,9 @@
   ],
   "engines": {
     "dsh": "^0.3.0-rc.4"
+  },
+  "scripts": {
+    "test": "node --test test/"
   },
   "dsh": {
     "bundle": {

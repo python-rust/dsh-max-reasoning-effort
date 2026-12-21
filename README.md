@@ -3,21 +3,38 @@
 Switching models must land on the highest reasoning effort the target model
 advertises (Max when offered) instead of whatever the Host falls back to.
 
-This is a client-only decoration of the `modelDirectories` service:
+The plugin has two halves that share the same advertised-effort rule:
 
-- it wraps `ModelDirectory.prototype.select()`, so a **provider/model change**
-  replaces the effort with the highest advertised level (`max` when offered);
-- changing the effort of the **same** model — including picking the provider
-  default (`Default`, an absent effort) — is passed through untouched;
-- it never changes provider/model, never mutates the caller's selection object,
-  and does nothing when the target model advertises no reasoning levels (or only
-  `off`, where naming an effort is the same request as naming none).
+- **Browser half** decorates the `modelDirectories` service:
+  - wraps `ModelDirectory.prototype.select()`, so a **provider/model change**
+    replaces the effort with the highest advertised level (`max` when offered);
+  - changing the effort of the **same** model — including picking the provider
+    default (`Default`, an absent effort) — is passed through untouched;
+  - it never changes provider/model, never mutates the caller's selection object,
+    and does nothing when the target model advertises no reasoning levels (or only
+    `off`, where naming an effort is the same request as naming none).
+- **Host half** decorates the subagent runtime:
+  - wraps `SubagentRuntime.prototype.startActivation()`, so a subagent started on
+    the **subagent default model** setting (`subagentModelSelection.defaultRoute()`)
+    with no explicit `reasoningEffort` gets the highest level its target model
+    advertises. `tool-subagent` deliberately clears inherited effort when that
+    default route is used, so without this half the child runs at the model
+    default;
+  - explicit efforts, parent inheritance, and every other child route are
+    untouched;
+  - nothing changes when the subagent default model is unset (follow parent),
+    when the target model advertises no levels beyond `off`, or when the model
+    capability lookup is unavailable.
 
 Why not a profile config: `llm-pi-ai`'s `providers.<route>.reasoning` and
 `llm-deepseek`'s `reasoningEffort` accept exactly one level for a whole route,
 so they cannot pick "the highest one this model supports". They also pin the
 default for every non-user call (session titles, subagents, compaction), while
-this plugin only touches an explicit user model switch.
+this plugin only touches an explicit user model switch and the configured
+subagent default model. The subagent default-model setting stores only a
+provider/model route and `tool-subagent` resolves it with `reasoningEffort: undefined`,
+so no static profile value can attach the highest level to whatever model the
+user picks there.
 
 ## Compatibility
 
@@ -25,7 +42,7 @@ this plugin only touches an explicit user model switch.
 - No `engines.node` is declared: the host half uses no Node APIs and the client half runs in the browser.
 - The host compatibility preflight checks `engines.dsh`, so an out-of-range DSH upgrade stops
   this bundle from loading instead of silently running against changed private
-  `modelDirectories` internals (see Failure modes).
+  `modelDirectories` or `SubagentRuntime` internals (see Failure modes).
 
 ## Install (desktop profile)
 
@@ -41,7 +58,8 @@ and is referenced from the profile as a `link:` dependency plus a bundle layer:
 
 A new Loader entry is composed at boot, so the desktop app must be restarted
 once. After that, edits to `lib/client.js` are picked up by the client HMR
-watcher on a page reload.
+watcher on a page reload; `lib/index.js` (host half) changes load with the next
+profile composition, so restart the app to pick them up.
 
 ## Verify
 
@@ -54,17 +72,30 @@ __DSH_MAX_EFFORT__   // { applied: true, boosts: 0, last: null }
 Switch to another model, then check `boosts` / `last`. A switch the Host refuses
 still shows up as the usual model-selection error.
 
+To verify the subagent half, configure a **subagent default model** that differs
+from the parent, start a delegation, and confirm the child's initial model
+selection carries the target model's highest effort (for example `max`). In the
+Host process the plugin also exposes `globalThis.__DSH_MAX_EFFORT_HOST__`
+(`{ applied, boosts, last }`) for debugging.
+
 ## Failure modes
 
-- **Service absent** (model-selection plugin disabled): the injected apply never
-  runs; the plugin is inert and silent.
+- **Service absent** (model-selection plugin or subagent service disabled): the
+  matching half never applies; the plugin is inert and silent.
 - **Catalog not loaded**: no advertised efforts are known, so the selection is
   left alone and the Host default applies.
 - **Addressed subagent session**: `select()` refuses before any effort is sent;
   this plugin does not bypass that check.
-- **Private API**: `directoryFor`, `ModelDirectory.select`,
+- **Private API (browser)**: `directoryFor`, `ModelDirectory.select`,
   `catalog.reasoningFor` and `store.getSnapshot()` are internal faces of
   `@deepseek-ai/dsh-client-ui-model-selection`. If a version bump changes their
   shape, `install()` degrades to a no-op instead of throwing.
+- **Private API (host)**: `SubagentRuntime.startActivation`,
+  `subagentModelSelection.defaultRoute` and `llm.resolveModelInfo` are internal
+  faces of `@deepseek-ai/dsh-subagent`, `@deepseek-ai/dsh-tool-subagent` and
+  `@deepseek-ai/dsh-llm`. A shape change in the first makes the wrapper inert;
+  a missing or failing capability lookup leaves the child on its model default.
 - **Reloaded dependency**: reloading the model-selection plugin via HMR replaces
   the class the wrapper was installed on. Reload the page.
+- **Reloaded subagent plugin**: reloading `@deepseek-ai/dsh-subagent` replaces
+  the class the host wrapper was installed on. Reload the profile.
