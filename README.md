@@ -38,7 +38,7 @@ user picks there.
 
 ## Compatibility
 
-- DSH: `^0.3.0-rc.4` (`engines.dsh`), validated against 0.3.0-rc.4.
+- DSH: `^0.4.0-rc.1` (`engines.dsh`) — supported on DSH >= 0.4 only (0.3 and older are not supported); validated against 0.4.0-rc.1.
 - No `engines.node` is declared: the host half uses no Node APIs and the client half runs in the browser.
 - The host compatibility preflight checks `engines.dsh`, so an out-of-range DSH upgrade stops
   this bundle from loading instead of silently running against changed private
