@@ -44,22 +44,40 @@ user picks there.
   this bundle from loading instead of silently running against changed private
   `modelDirectories` or `SubagentRuntime` internals (see Failure modes).
 
-## Install (desktop profile)
+## Install
 
-Package lives at
-`/Users/pythonrust/Desktop/projects/plugin/dsh-max-reasoning-effort`
-and is referenced from the profile as a `link:` dependency plus a bundle layer:
+This repository is installed straight from GitHub. It ships its built files, so
+installation needs no build step and no install-script approval.
 
-```jsonc
-// ~/.dsh/profiles/desktop/package.json
-"dependencies": { "dsh-max-reasoning-effort": "link:/Users/pythonrust/Desktop/projects/plugin/dsh-max-reasoning-effort" },
-"dsh": { "profile": { "bundles": [ ..., "dsh-max-reasoning-effort" ] } }
+> The npm package `dsh-max-reasoning-effort` is a different project, not this
+> repository. Install this repository with the GitHub spec below.
+
+### From the DSH app
+
+1. Open **Plugins** in the sidebar.
+2. Select **Add plugin**.
+3. Enter `github:python-rust/dsh-max-reasoning-effort` and confirm.
+4. Select **Enable now** after installation.
+
+### From the CLI
+
+Install into the profile you launch DSH with:
+
+```sh
+dsh plugin --profile <profile> add github:python-rust/dsh-max-reasoning-effort
 ```
 
-A new Loader entry is composed at boot, so the desktop app must be restarted
-once. After that, edits to `lib/client.js` are picked up by the client HMR
-watcher on a page reload; `lib/index.js` (host half) changes load with the next
-profile composition, so restart the app to pick them up.
+For the official desktop app, use the in-app **Plugins → Add plugin** dialog:
+`desktop` is reserved for the app, so the CLI path is for other profiles such
+as `web`.
+
+Git installs are source snapshots and do not update themselves. To upgrade,
+reinstall the same spec, or pin a revision with `#<commit>`. To work from a
+local checkout instead, use `dsh plugin --profile <profile> add link:/path/to/repo`.
+
+The plugin has no settings page and adds no tools or commands. After enabling
+it, switching models in the composer or with `/model` selects the highest
+reasoning effort the new model advertises.
 
 ## Verify
 
@@ -99,3 +117,7 @@ Host process the plugin also exposes `globalThis.__DSH_MAX_EFFORT_HOST__`
   the class the wrapper was installed on. Reload the page.
 - **Reloaded subagent plugin**: reloading `@deepseek-ai/dsh-subagent` replaces
   the class the host wrapper was installed on. Reload the profile.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

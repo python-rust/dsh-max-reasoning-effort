@@ -1,20 +1,40 @@
 {
   "name": "dsh-max-reasoning-effort",
   "version": "0.2.0",
-  "private": true,
   "description": "Switch to the highest reasoning effort the target model advertises (max when offered) whenever the composer or /model changes the model or a subagent uses its configured default model.",
+  "license": "MIT",
+  "author": "python-rust",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "reasoning-effort"
+  ],
+  "homepage": "https://github.com/python-rust/dsh-max-reasoning-effort#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/python-rust/dsh-max-reasoning-effort.git"
+  },
+  "bugs": {
+    "url": "https://github.com/python-rust/dsh-max-reasoning-effort/issues"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
     "lib/index.js",
     "lib/client.js",
     "cordis.patch.yml",
-    "README.md"
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "dsh": "^0.4.0-rc.1"

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Max reasoning effort",
+    "description": "Uses the highest reasoning effort the target model advertises when the composer or /model changes models, and when a subagent starts on the configured default model. Explicit efforts and same-model effort changes are left unchanged; it adds no settings page, tools, or commands."
+  }
+}
